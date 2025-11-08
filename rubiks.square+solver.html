@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Rubik's Square Visualizer</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: #f4f4f4;
+      font-family: sans-serif;
+      height: 100vh;
+      justify-content: center;
+    }
+    #square {
+      display: grid;
+      grid-template-columns: repeat(2, 100px);
+      grid-template-rows: repeat(2, 100px);
+      gap: 5px;
+      margin-bottom: 20px;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      border-radius: 8px;
+      border: 3px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: bold;
+      color: #111;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background-color: #333;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #555;
+    }
+    .section {
+      margin-top: 15px;
+      background: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+      width: 260px;
+    }
+    .section h3 {
+      margin: 5px 0;
+      font-size: 16px;
+      text-align: center;
+    }
+    .section p {
+      font-size: 15px;
+      text-align: center;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <h2>2×2 Rubik's Square</h2>
+  <div id="square"></div>
+
+  <div>
+    <button onclick="move('r')">R</button>
+    <button onclick="move('l')">L</button>
+    <button onclick="move('u')">U</button>
+    <button onclick="move('d')">D</button>
+    <button onclick="resetSquare()">Reset</button>
+  </div>
+
+  <div class="section">
+    <h3>Moves Done</h3>
+    <p id="moveLog">—</p>
+  </div>
+
+  <div class="section">
+    <h3>Solve Sequence</h3>
+    <p id="solveText">—</p>
+  </div>
+
+  <script>
+    // Starting configuration:
+    // G  R
+    // B  Y
+    let colors = [
+      ["green", "red"],
+      ["blue", "yellow"]
+    ];
+    let letters = [
+      ["G", "R"],
+      ["B", "Y"]
+    ];
+
+    const startColors = JSON.parse(JSON.stringify(colors));
+    const startLetters = JSON.parse(JSON.stringify(letters));
+
+    let moveSequence = [];
+
+    const square = document.getElementById("square");
+    const moveLog = document.getElementById("moveLog");
+    const solveText = document.getElementById("solveText");
+
+    function drawSquare() {
+      square.innerHTML = "";
+      for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.style.backgroundColor = colors[i][j];
+          cell.textContent = letters[i][j];
+          square.appendChild(cell);
+        }
+      }
+    }
+
+    function move(type) {
+      let temp;
+      switch (type) {
+        case "r":
+          temp = colors[0][1];
+          colors[0][1] = colors[1][1];
+          colors[1][1] = temp;
+          temp = letters[0][1];
+          letters[0][1] = letters[1][1];
+          letters[1][1] = temp;
+          break;
+        case "l":
+          temp = colors[0][0];
+          colors[0][0] = colors[1][0];
+          colors[1][0] = temp;
+          temp = letters[0][0];
+          letters[0][0] = letters[1][0];
+          letters[1][0] = temp;
+          break;
+        case "u":
+          temp = colors[0][0];
+          colors[0][0] = colors[0][1];
+          colors[0][1] = temp;
+          temp = letters[0][0];
+          letters[0][0] = letters[0][1];
+          letters[0][1] = temp;
+          break;
+        case "d":
+          temp = colors[1][0];
+          colors[1][0] = colors[1][1];
+          colors[1][1] = temp;
+          temp = letters[1][0];
+          letters[1][0] = letters[1][1];
+          letters[1][1] = temp;
+          break;
+      }
+
+      moveSequence.push(type.toUpperCase());
+      updateLogs();
+      drawSquare();
+    }
+
+    function arraysEqual(a, b) {
+      return JSON.stringify(a) === JSON.stringify(b);
+    }
+
+    function isSolved() {
+      return (
+        arraysEqual(colors, startColors) &&
+        arraysEqual(letters, startLetters)
+      );
+    }
+
+    function updateLogs() {
+      moveLog.textContent = moveSequence.length ? moveSequence.join(" ") : "—";
+
+      if (isSolved()) {
+        solveText.textContent = "Already solved!";
+      } else {
+        const inverseSequence = moveSequence.slice().reverse();
+        solveText.textContent = inverseSequence.length
+          ? inverseSequence.join(" ")
+          : "—";
+      }
+    }
+
+    function resetSquare() {
+      colors = JSON.parse(JSON.stringify(startColors));
+      letters = JSON.parse(JSON.stringify(startLetters));
+      moveSequence = [];
+      updateLogs();
+      drawSquare();
+    }
+
+    drawSquare();
+    updateLogs();
+  </script>
+</body>
+</html>
